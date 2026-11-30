@@ -20,21 +20,18 @@ import {
 } from '@carbon/react';
 import { ArrowRight, Email, Renew } from '@carbon/icons-react';
 import { AuthShell } from '@/components/AuthShell';
-import { authClient, signIn } from '@/lib/auth-client';
+import { authClient } from '@/lib/auth-client';
+import {
+  resolvePostLoginPath,
+  sendSignInOtp,
+  signInWithPassword,
+  verifySignInOtp,
+} from '@/lib/flows/signin';
 import { validateEmail, validateOtp } from '@/lib/validation';
-
-function sanitizeCallbackUrl(rawUrl: string | null): string {
-  if (!rawUrl) return '/';
-  if (rawUrl.startsWith('/') && !rawUrl.startsWith('//')) {
-    return rawUrl;
-  }
-  return '/';
-}
 
 function SignInContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = sanitizeCallbackUrl(searchParams.get('callbackUrl'));
 
   const [selectedTab, setSelectedTab] = useState(0);
   const [bannerError, setBannerError] = useState<string | null>(null);
@@ -92,22 +89,22 @@ function SignInContent() {
 
     setIsPasswordLoading(true);
     try {
-      const result = await signIn.email({
-        email: email.trim(),
+      const result = await signInWithPassword(authClient, {
+        email,
         password,
       });
 
-      if (result.error) {
-        setBannerError(result.error.message || 'Invalid email or password.');
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
-      router.push(callbackUrl);
-      router.refresh();
-    } catch (err) {
-      setBannerError(
-        err instanceof Error ? err.message : 'Unable to sign in right now.'
+      const destination = await resolvePostLoginPath(
+        authClient,
+        searchParams.get('callbackUrl')
       );
+      router.push(destination);
+      router.refresh();
     } finally {
       setIsPasswordLoading(false);
     }
@@ -126,15 +123,10 @@ function SignInContent() {
 
     setIsOtpLoading(true);
     try {
-      const result = await authClient.emailOtp.sendVerificationOtp({
-        email: otpEmail.trim(),
-        type: 'sign-in',
-      });
+      const result = await sendSignInOtp(authClient, otpEmail);
 
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Failed to send verification code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
@@ -166,25 +158,23 @@ function SignInContent() {
 
     setIsOtpLoading(true);
     try {
-      const result = await signIn.emailOtp({
-        email: otpEmail.trim(),
-        otp: otpCode.trim(),
-        ...(otpName.trim() ? { name: otpName.trim() } : {}),
+      const result = await verifySignInOtp(authClient, {
+        email: otpEmail,
+        otp: otpCode,
+        name: otpName,
       });
 
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Invalid or expired verification code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
-      router.push(callbackUrl);
-      router.refresh();
-    } catch (err) {
-      setBannerError(
-        err instanceof Error ? err.message : 'Unable to verify sign-in code.'
+      const destination = await resolvePostLoginPath(
+        authClient,
+        searchParams.get('callbackUrl')
       );
+      router.push(destination);
+      router.refresh();
     } finally {
       setIsOtpLoading(false);
     }
@@ -195,14 +185,9 @@ function SignInContent() {
     setBannerError(null);
     setIsOtpLoading(true);
     try {
-      const result = await authClient.emailOtp.sendVerificationOtp({
-        email: otpEmail.trim(),
-        type: 'sign-in',
-      });
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Failed to resend verification code.'
-        );
+      const result = await sendSignInOtp(authClient, otpEmail);
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
       setResendCooldown(60);

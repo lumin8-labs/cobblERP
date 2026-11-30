@@ -11,23 +11,34 @@ import {
   Link as CarbonLink,
   PasswordInput,
   Stack,
+  Tag,
   TextInput,
+  Tile,
 } from '@carbon/react';
 import { ArrowRight, CheckmarkFilled, Renew } from '@carbon/icons-react';
 import { AuthShell } from '@/components/AuthShell';
-import { authClient, organization, signUp } from '@/lib/auth-client';
+import { authClient } from '@/lib/auth-client';
 import {
-  toOrganizationSlug,
+  acceptWorkspaceInvitation,
+  createWorkspace,
+  loadPendingInvitations,
+  registerAccount,
+  verifySignupEmail,
+  type OrganizationInvitation,
+} from '@/lib/flows/signup';
+import {
   validateEmail,
   validateFullName,
   validateOtp,
   validatePassword,
 } from '@/lib/validation';
 
+type SignUpStep = 'register' | 'verify' | 'onboarding' | 'create';
+
 export default function SignUpPage() {
   const router = useRouter();
 
-  const [step, setStep] = useState<'register' | 'verify'>('register');
+  const [step, setStep] = useState<SignUpStep>('register');
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [bannerInfo, setBannerInfo] = useState<string | null>(null);
 
@@ -35,7 +46,6 @@ export default function SignUpPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [factoryName, setFactoryName] = useState('');
 
   const [nameTouched, setNameTouched] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
@@ -49,6 +59,13 @@ export default function SignUpPage() {
   const [otpSubmitted, setOtpSubmitted] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Onboarding
+  const [invitations, setInvitations] = useState<OrganizationInvitation[]>([]);
+  const [loadingInvitations, setLoadingInvitations] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState('');
+  const [workspaceTouched, setWorkspaceTouched] = useState(false);
+  const [onboardingBusy, setOnboardingBusy] = useState(false);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -65,6 +82,10 @@ export default function SignUpPage() {
   const passwordError =
     passwordTouched || registerSubmitted ? validatePassword(password) : null;
   const otpError = otpTouched || otpSubmitted ? validateOtp(otp) : null;
+  const workspaceError =
+    workspaceTouched && workspaceName.trim().length < 2
+      ? 'Enter a workspace name of at least 2 characters.'
+      : null;
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,16 +103,13 @@ export default function SignUpPage() {
 
     setIsRegistering(true);
     try {
-      const result = await signUp.email({
-        name: name.trim(),
-        email: email.trim(),
+      const result = await registerAccount(authClient, {
+        name,
+        email,
         password,
       });
-
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Unable to create your account.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
@@ -100,12 +118,20 @@ export default function SignUpPage() {
       setBannerInfo(
         `Account created. Enter the 6-digit verification code sent to ${email.trim()}.`
       );
-    } catch (err) {
-      setBannerError(
-        err instanceof Error ? err.message : 'Unable to create your account.'
-      );
     } finally {
       setIsRegistering(false);
+    }
+  };
+
+  const loadInvitations = async () => {
+    setLoadingInvitations(true);
+    try {
+      const result = await loadPendingInvitations(authClient);
+      if (result.ok) {
+        setInvitations(result.data);
+      }
+    } finally {
+      setLoadingInvitations(false);
     }
   };
 
@@ -113,6 +139,7 @@ export default function SignUpPage() {
     e.preventDefault();
     setOtpSubmitted(true);
     setBannerError(null);
+    setBannerInfo(null);
 
     if (validateOtp(otp)) {
       return;
@@ -120,34 +147,18 @@ export default function SignUpPage() {
 
     setIsVerifying(true);
     try {
-      const verifyResult = await authClient.emailOtp.verifyEmail({
-        email: email.trim(),
-        otp: otp.trim(),
+      const result = await verifySignupEmail(authClient, {
+        email,
+        otp,
       });
-
-      if (verifyResult.error) {
-        setBannerError(
-          verifyResult.error.message || 'Invalid or expired verification code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
-      if (factoryName.trim()) {
-        const orgResult = await organization.create({
-          name: factoryName.trim(),
-          slug: toOrganizationSlug(factoryName),
-        });
-        if (orgResult.data?.id) {
-          await organization.setActive({ organizationId: orgResult.data.id });
-        }
-      }
-
-      router.push('/settings');
-      router.refresh();
-    } catch (err) {
-      setBannerError(
-        err instanceof Error ? err.message : 'Failed to verify email address.'
-      );
+      await loadInvitations();
+      setStep('onboarding');
+      setBannerInfo(null);
     } finally {
       setIsVerifying(false);
     }
@@ -169,29 +180,86 @@ export default function SignUpPage() {
         return;
       }
       setResendCooldown(60);
-      setBannerInfo(`A new 6-digit verification code was sent to ${email.trim()}.`);
+      setBannerInfo(
+        `A new 6-digit verification code was sent to ${email.trim()}.`
+      );
     } catch (err) {
       setBannerError(
-        err instanceof Error ? err.message : 'Could not resend verification code.'
+        err instanceof Error
+          ? err.message
+          : 'Could not resend verification code.'
       );
     } finally {
       setIsVerifying(false);
     }
   };
 
+  const handleJoinInvitation = async (invitation: OrganizationInvitation) => {
+    setBannerError(null);
+    setBannerInfo(null);
+    setOnboardingBusy(true);
+    try {
+      const result = await acceptWorkspaceInvitation(authClient, invitation.id);
+      if (!result.ok) {
+        setBannerError(result.message);
+        return;
+      }
+      router.push('/');
+      router.refresh();
+    } finally {
+      setOnboardingBusy(false);
+    }
+  };
+
+  const handleCreateWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setWorkspaceTouched(true);
+    setBannerError(null);
+    setBannerInfo(null);
+
+    if (workspaceName.trim().length < 2) {
+      return;
+    }
+
+    setOnboardingBusy(true);
+    try {
+      const result = await createWorkspace(authClient, {
+        name: workspaceName,
+      });
+      if (!result.ok) {
+        setBannerError(result.message);
+        return;
+      }
+      router.push('/settings');
+      router.refresh();
+    } finally {
+      setOnboardingBusy(false);
+    }
+  };
+
+  const title =
+    step === 'register'
+      ? 'Create your CobblERP account'
+      : step === 'verify'
+        ? 'Verify your work email'
+        : step === 'create'
+          ? 'Create a factory workspace'
+          : 'Join or create a workspace';
+
+  const subtitle =
+    step === 'register'
+      ? 'Register an operator or factory supervisor account with email OTP verification.'
+      : step === 'verify'
+        ? 'Confirm your email address using the 6-digit code sent to your inbox.'
+        : step === 'create'
+          ? 'Set up a free factory workspace. You can upgrade to a paid plan later.'
+          : 'You can join a factory that invited you, create your own workspace, or decide later.';
+
   return (
     <AuthShell
       eyebrow="Factory Onboarding"
-      title={
-        step === 'register'
-          ? 'Create your CobblERP account'
-          : 'Verify your work email'
-      }
-      subtitle={
-        step === 'register'
-          ? 'Register an operator or factory supervisor account with email OTP verification.'
-          : 'Confirm your email address using the 6-digit code sent to your inbox.'
-      }
+      title={title}
+      subtitle={subtitle}
       footer={
         <>
           <span className="cobbl-body-muted">
@@ -211,7 +279,7 @@ export default function SignUpPage() {
           <InlineNotification
             kind="error"
             role="alert"
-            title="Registration error"
+            title="Action failed"
             subtitle={bannerError}
             onCloseButtonClick={() => setBannerError(null)}
           />
@@ -275,7 +343,7 @@ export default function SignUpPage() {
               helperText="Use at least 8 characters including uppercase, lowercase, and a number."
               placeholder="Create a strong password"
               autoComplete="new-password"
-              enterKeyHint="next"
+              enterKeyHint="done"
               minLength={8}
               required
               value={password}
@@ -283,19 +351,6 @@ export default function SignUpPage() {
               onBlur={() => setPasswordTouched(true)}
               invalid={Boolean(passwordError)}
               invalidText={passwordError || undefined}
-            />
-
-            <TextInput
-              id="signup-factory"
-              name="organization"
-              type="text"
-              labelText="Factory or organization name (optional)"
-              helperText="Provision a multi-tenant footwear plant workspace immediately upon email verification."
-              placeholder="Northampton Goodyear Works"
-              autoComplete="organization"
-              enterKeyHint="done"
-              value={factoryName}
-              onChange={(e) => setFactoryName(e.target.value)}
             />
 
             <div className="cobbl-form-actions">
@@ -314,7 +369,9 @@ export default function SignUpPage() {
             </div>
           </Stack>
         </Form>
-      ) : (
+      ) : null}
+
+      {step === 'verify' ? (
         <Form onSubmit={handleVerifyEmail} noValidate>
           <Stack gap={6}>
             <TextInput
@@ -365,20 +422,126 @@ export default function SignUpPage() {
                   ? `Resend in ${resendCooldown}s`
                   : 'Resend code'}
               </Button>
+            </div>
+          </Stack>
+        </Form>
+      ) : null}
 
+      {step === 'onboarding' ? (
+        <Stack gap={6}>
+          {loadingInvitations ? (
+            <InlineLoading description="Checking for invitations..." />
+          ) : null}
+
+          {invitations.length > 0 ? (
+            <Stack gap={4}>
+              <p className="cobbl-body-muted">
+                Your email has pending invitations to existing factory
+                workspaces.
+              </p>
+              {invitations.map((invitation) => (
+                <Tile key={invitation.id}>
+                  <div className="cobbl-inline-row">
+                    <div>
+                      <div className="cobbl-stat-label">Invitation</div>
+                      <p className="cobbl-subsection-heading">
+                        {invitation.organizationName ||
+                          invitation.organizationId}
+                      </p>
+                      <Tag type="outline">
+                        Role: {invitation.role || 'member'}
+                      </Tag>
+                    </div>
+                    <Button
+                      kind="primary"
+                      size="sm"
+                      disabled={onboardingBusy}
+                      onClick={() => void handleJoinInvitation(invitation)}
+                    >
+                      Join workspace
+                    </Button>
+                  </div>
+                </Tile>
+              ))}
+            </Stack>
+          ) : null}
+
+          <div className="cobbl-form-actions">
+            <Button
+              type="button"
+              kind={invitations.length > 0 ? 'secondary' : 'primary'}
+              renderIcon={ArrowRight}
+              disabled={onboardingBusy}
+              onClick={() => {
+                setBannerError(null);
+                setStep('create');
+              }}
+            >
+              Create a new workspace
+            </Button>
+            <Button
+              type="button"
+              kind="ghost"
+              disabled={onboardingBusy}
+              onClick={() => {
+                router.push('/');
+                router.refresh();
+              }}
+            >
+              Skip for now
+            </Button>
+          </div>
+        </Stack>
+      ) : null}
+
+      {step === 'create' ? (
+        <Form onSubmit={handleCreateWorkspace} noValidate>
+          <Stack gap={6}>
+            <TextInput
+              id="signup-workspace-name"
+              name="workspaceName"
+              type="text"
+              labelText="Factory or organization name"
+              helperText="You can rename this later and invite teammates from Settings."
+              placeholder="Northampton Goodyear Works"
+              autoComplete="organization"
+              enterKeyHint="done"
+              required
+              value={workspaceName}
+              onChange={(e) => setWorkspaceName(e.target.value)}
+              onBlur={() => setWorkspaceTouched(true)}
+              invalid={Boolean(workspaceError)}
+              invalidText={workspaceError || undefined}
+            />
+
+            <div className="cobbl-form-actions">
+              <Button
+                type="submit"
+                kind="primary"
+                renderIcon={onboardingBusy ? undefined : CheckmarkFilled}
+                disabled={onboardingBusy}
+              >
+                {onboardingBusy ? (
+                  <InlineLoading description="Creating workspace..." />
+                ) : (
+                  'Create workspace'
+                )}
+              </Button>
               <Button
                 type="button"
                 kind="ghost"
-                disabled={isVerifying}
-                onClick={() => router.push('/settings')}
+                disabled={onboardingBusy}
+                onClick={() => {
+                  setBannerError(null);
+                  setStep('onboarding');
+                }}
               >
-                Verify later in settings
+                Back
               </Button>
             </div>
           </Stack>
         </Form>
-      )}
+      ) : null}
     </AuthShell>
   );
 }
-

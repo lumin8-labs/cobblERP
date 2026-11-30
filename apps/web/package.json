@@ -13,11 +13,12 @@
   "dependencies": {
     "@carbon/icons-react": "^11.90.0",
     "@carbon/react": "^1.118.0",
-    "@dodopayments/better-auth": "^1.6.6",
     "@repo/auth": "workspace:*",
     "@repo/db": "workspace:*",
+    "@repo/secrets": "workspace:*",
     "better-auth": "^1.1.21",
     "next": "^15.1.4",
+    "oracledb": "^26.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sass": "^1.105.2"
@@ -26,6 +27,7 @@
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^22.10.7",
+    "@types/oracledb": "^26.0.1",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
     "eslint": "^9.18.0",

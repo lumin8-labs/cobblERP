@@ -4,7 +4,6 @@ import {
   inferAdditionalFields,
   organizationClient,
 } from 'better-auth/client/plugins';
-import { dodopaymentsClient } from '@dodopayments/better-auth/client';
 import type { Auth } from '@repo/auth';
 
 export const authClient = createAuthClient({
@@ -16,7 +15,6 @@ export const authClient = createAuthClient({
     inferAdditionalFields<Auth>(),
     emailOTPClient(),
     organizationClient(),
-    dodopaymentsClient(),
   ],
 });
 

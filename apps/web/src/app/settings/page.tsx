@@ -41,6 +41,9 @@ import {
 } from '@carbon/icons-react';
 import { AppShell } from '@/components/AppShell';
 import { useAppTheme, type CarbonThemeMode } from '@/components/ThemeProvider';
+import { BillingPanel } from '@/components/settings/BillingPanel';
+import { ShoetechPanel } from '@/components/settings/ShoetechPanel';
+import { WorkspaceInvitationsPanel } from '@/components/settings/WorkspaceInvitationsPanel';
 import { authClient, organization, useSession } from '@/lib/auth-client';
 import {
   toOrganizationSlug,
@@ -65,6 +68,7 @@ interface OrganizationItem {
   name: string;
   slug: string;
   logo?: string | null;
+  metadata?: unknown;
 }
 
 const DEPARTMENTS = [
@@ -82,6 +86,8 @@ const TAB_MAP: Record<string, number> = {
   email: 1,
   security: 2,
   organizations: 3,
+  billing: 4,
+  shoetech: 5,
 };
 
 function SettingsContent() {
@@ -643,6 +649,8 @@ function SettingsContent() {
               <Tab>Email &amp; OTP Verification</Tab>
               <Tab>Security &amp; Sessions</Tab>
               <Tab>Factory Workspaces</Tab>
+              <Tab>Billing &amp; Plan</Tab>
+              <Tab>Shoetech DB</Tab>
             </TabList>
 
             <TabPanels>
@@ -1218,6 +1226,33 @@ function SettingsContent() {
                       </Form>
                     </Stack>
                   </Tile>
+
+                  <WorkspaceInvitationsPanel
+                    organizationId={activeOrgId}
+                    onChanged={() => {
+                      void loadOrganizations();
+                      void refetch();
+                    }}
+                  />
+                </div>
+              </TabPanel>
+
+              {/* Tab 4: Billing & Plan */}
+              <TabPanel>
+                <div className="cobbl-settings-panel">
+                  <BillingPanel
+                    organization={activeOrg ?? null}
+                    onPlanSelected={() => {
+                      void loadOrganizations();
+                    }}
+                  />
+                </div>
+              </TabPanel>
+
+              {/* Tab 5: Shoetech Oracle integration */}
+              <TabPanel>
+                <div className="cobbl-settings-panel">
+                  <ShoetechPanel />
                 </div>
               </TabPanel>
             </TabPanels>

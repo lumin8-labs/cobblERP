@@ -22,6 +22,34 @@
       "when": 1794293885847,
       "tag": "0002_auth_multitenancy",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795261809467,
+      "tag": "0003_high_maddog",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795367366702,
+      "tag": "0004_minor_boom_boom",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796016896629,
+      "tag": "0005_worthless_ozymandias",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796017346399,
+      "tag": "0006_loud_storm",
+      "breakpoints": true
     }
   ]
 }

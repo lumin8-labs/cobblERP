@@ -27,7 +27,6 @@ describe("auth & multitenancy schema", () => {
         "default_department",
         "preferred_theme",
         "email_notifications",
-        "dodo_customer_id",
       ])
     );
 

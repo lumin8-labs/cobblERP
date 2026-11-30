@@ -15,6 +15,11 @@ import {
 import { ArrowLeft, ArrowRight, CheckmarkFilled, Email, Renew } from '@carbon/icons-react';
 import { AuthShell } from '@/components/AuthShell';
 import { authClient } from '@/lib/auth-client';
+import {
+  checkResetOtp,
+  requestPasswordReset,
+  resetPassword as resetPasswordWithOtp,
+} from '@/lib/flows/password-reset';
 import { validateEmail, validateOtp, validatePassword } from '@/lib/validation';
 
 type ResetStep = 'email' | 'otp' | 'password' | 'done';
@@ -59,14 +64,10 @@ export default function ForgotPasswordPage() {
 
     setIsLoading(true);
     try {
-      const result = await authClient.emailOtp.requestPasswordReset({
-        email: email.trim(),
-      });
+      const result = await requestPasswordReset(authClient, email);
 
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Unable to send password reset code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
@@ -99,16 +100,10 @@ export default function ForgotPasswordPage() {
 
     setIsLoading(true);
     try {
-      const result = await authClient.emailOtp.checkVerificationOtp({
-        email: email.trim(),
-        type: 'forget-password',
-        otp: otp.trim(),
-      });
+      const result = await checkResetOtp(authClient, { email, otp });
 
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Invalid or expired reset code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
@@ -136,16 +131,14 @@ export default function ForgotPasswordPage() {
 
     setIsLoading(true);
     try {
-      const result = await authClient.emailOtp.resetPassword({
-        email: email.trim(),
-        otp: otp.trim(),
+      const result = await resetPasswordWithOtp(authClient, {
+        email,
+        otp,
         password: newPassword,
       });
 
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Unable to reset password. Try requesting a new code.'
-        );
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
 
@@ -165,13 +158,9 @@ export default function ForgotPasswordPage() {
     setBannerError(null);
     setIsLoading(true);
     try {
-      const result = await authClient.emailOtp.requestPasswordReset({
-        email: email.trim(),
-      });
-      if (result.error) {
-        setBannerError(
-          result.error.message || 'Failed to resend reset code.'
-        );
+      const result = await requestPasswordReset(authClient, email);
+      if (!result.ok) {
+        setBannerError(result.message);
         return;
       }
       setResendCooldown(60);
