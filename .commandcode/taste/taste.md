@@ -1,4 +1,0 @@
-- Never add a `Co-authored-by` trailer (or any co-author line) to git commit messages — applies now and in the future. Confidence: 0.95
-- Wants a plan presented and approved before implementation on non-trivial, multi-part feature work ("Please plan before proceeding"). Confidence: 0.7
-- Builds UI with IBM Carbon Design System (`@carbon/react`, `@carbon/icons-react`) and expects Carbon design principles followed for new screens. Confidence: 0.65
-- Runs multiple products/subdomains under lumin8.in and prefers shared infrastructure (e.g. payments) as a standalone project/service rather than embedding it in each app; uses Razorpay as the payment provider (over Dodo Payments). Confidence: 0.65
