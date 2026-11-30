@@ -56,10 +56,12 @@ CobblERP is structured as a **Turborepo** monorepo managed with **pnpm**:
 cobblERP/
 ├── apps/
 │   ├── web/                    # Next.js 15 (App Router, React 19, Carbon Design System, SCSS)
+│   ├── website/                # Next.js 15 public marketing website (Carbon, port 3001)
 │   ├── api/                    # NestJS 11 (Modular REST API, Drizzle ORM integration, CORS)
 │   └── mobile/                 # Standard React Native 0.76+ (Carbon Design Tokens + expo-updates)
 ├── packages/
 │   ├── db/                     # Drizzle ORM schemas, Neon Serverless client, migrations & types
+│   ├── secrets/                # Tenant secret envelope encryption & master-key rotation helpers
 │   ├── typescript-config/      # Presets: base.json, nextjs.json, nestjs.json, react-native.json
 │   └── eslint-config/          # Shared ESLint configuration
 ├── .env.example                # Template for environment variables
@@ -69,6 +71,7 @@ cobblERP/
 
 ### Workspaces Overview:
 - **`apps/web`**: Web portal for factory managers, production planners, inventory supervisors, and executive dashboards.
+- **`apps/website`**: Public marketing website (product positioning, production pipeline, sign-up CTAs) linking into the ERP app.
 - **`apps/mobile`**: Mobile application for shop-floor operators, line supervisors, leather cutting inspectors, and barcode scanning stations.
 - **`apps/api`**: High-throughput NestJS REST backend providing authentication, work order management, inventory operations, and production tracking.
 - **`packages/db`**: Database package configured with **Drizzle ORM** connecting to **Neon Serverless PostgreSQL** via `@neondatabase/serverless` HTTP driver. Pre-compiled to `dist/` CommonJS to prevent runtime ESM directory resolution issues.
@@ -110,4 +113,4 @@ pnpm db:studio
    - Web styles must import `@use '@carbon/react';`.
    - Never use non-Carbon styling patterns or unthemed raw CSS where Carbon components/tokens exist.
    - Use `carbon-mcp` to verify exact icon and component exports before writing imports.
-5. **Environment Configuration**: Always keep `.env.example` in sync when introducing new configuration variables. Never commit `.env` or production credentials.
+5. **Environment Configuration**: Always keep `.env.example` in sync when introducing new configuration variables. Never commit `.env` or production credentials. Tenant secrets must go through `@repo/secrets` and the `organization_secrets` table (never plaintext columns); platform secrets belong in host env vars, with `SECRETS_MASTER_KEYS` required in production.

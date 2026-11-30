@@ -1,0 +1,272 @@
+// IBM Carbon Design System tokens & component styles
+@use '@carbon/react/scss/spacing' as *;
+@use '@carbon/react/scss/theme' as *;
+@use '@carbon/react/scss/type' as *;
+@use '@carbon/react/scss/breakpoint' as *;
+@use '@carbon/react';
+
+html {
+  scroll-padding-top: 3rem;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #161616;
+}
+
+.site-shell {
+  min-height: 100vh;
+  background-color: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.site-header {
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.site-main {
+  min-height: calc(100vh - 3rem);
+}
+
+.site-section {
+  padding-block: $spacing-10;
+
+  @include breakpoint('md') {
+    padding-block: $spacing-12;
+  }
+}
+
+.site-section--narrow {
+  padding-block: $spacing-09;
+}
+
+.site-hero {
+  padding-block: $spacing-10 $spacing-09;
+
+  @include breakpoint('md') {
+    padding-block: $spacing-12 $spacing-10;
+  }
+}
+
+.site-eyebrow {
+  @include type-style('label-01');
+  color: var(--cds-text-helper);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.site-title {
+  @include type-style('display-03', true);
+  color: var(--cds-text-primary);
+  margin-block: $spacing-04 $spacing-05;
+  max-width: 42rem;
+}
+
+.site-subtitle {
+  @include type-style('body-02');
+  color: var(--cds-text-secondary);
+  max-width: 42rem;
+  margin: 0;
+}
+
+.site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-04;
+  margin-block-start: $spacing-07;
+}
+
+.site-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-04;
+  margin-block-end: $spacing-05;
+}
+
+.site-section-heading {
+  @include type-style('heading-04');
+  color: var(--cds-text-primary);
+  margin-block: 0 $spacing-03;
+}
+
+.site-section-intro {
+  @include type-style('body-01');
+  color: var(--cds-text-secondary);
+  max-width: 40rem;
+  margin-block: 0 $spacing-07;
+}
+
+.site-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1px;
+  background-color: var(--cds-border-subtle-01);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+.site-metric {
+  background-color: var(--cds-layer-01);
+  padding: $spacing-06;
+}
+
+.site-metric__value {
+  @include type-style('heading-05');
+  color: var(--cds-text-primary);
+  margin-block-start: $spacing-03;
+}
+
+.site-metric__label {
+  @include type-style('label-01');
+  color: var(--cds-text-secondary);
+}
+
+.site-metric__caption {
+  @include type-style('helper-text-01');
+  color: var(--cds-text-helper);
+  margin-block-start: $spacing-03;
+}
+
+.site-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: $spacing-05;
+}
+
+.site-stage-card {
+  height: 100%;
+  border-left: 3px solid var(--cds-border-interactive);
+}
+
+.site-stage-card:nth-child(2) {
+  border-left-color: var(--cds-support-info);
+}
+
+.site-stage-card:nth-child(3) {
+  border-left-color: var(--cds-interactive);
+}
+
+.site-stage-card:nth-child(4) {
+  border-left-color: var(--cds-support-warning);
+}
+
+.site-stage-card:nth-child(5) {
+  border-left-color: var(--cds-support-success);
+}
+
+.site-stage__eyebrow {
+  @include type-style('label-01');
+  color: var(--cds-text-helper);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.site-stage__title {
+  @include type-style('heading-02');
+  color: var(--cds-text-primary);
+  margin-block: $spacing-02 $spacing-03;
+}
+
+.site-stage__description {
+  @include type-style('body-compact-01');
+  color: var(--cds-text-secondary);
+  margin: 0;
+}
+
+.site-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: $spacing-05;
+}
+
+.site-card {
+  height: 100%;
+}
+
+.site-card__icon {
+  color: var(--cds-interactive);
+  margin-block-end: $spacing-04;
+}
+
+.site-card__title {
+  @include type-style('heading-02');
+  color: var(--cds-text-primary);
+  margin-block: 0 $spacing-03;
+}
+
+.site-card__description {
+  @include type-style('body-compact-01');
+  color: var(--cds-text-secondary);
+  margin: 0;
+}
+
+.site-cta {
+  background-color: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  padding: $spacing-08;
+
+  @include breakpoint('md') {
+    padding: $spacing-09;
+  }
+}
+
+.site-cta__title {
+  @include type-style('heading-04');
+  color: var(--cds-text-primary);
+  margin-block: 0 $spacing-03;
+}
+
+.site-cta__copy {
+  @include type-style('body-01');
+  color: var(--cds-text-secondary);
+  max-width: 40rem;
+  margin: 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--cds-border-subtle-01);
+  padding-block: $spacing-07;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $spacing-05;
+}
+
+.site-footer__brand {
+  @include type-style('heading-01');
+  color: var(--cds-text-primary);
+}
+
+.site-footer__copy {
+  @include type-style('helper-text-01');
+  color: var(--cds-text-helper);
+  margin-block-start: $spacing-02;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-05;
+}
+
+.site-footer__link {
+  @include type-style('body-compact-01');
+  color: var(--cds-link-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--cds-link-primary-hover);
+    text-decoration: underline;
+  }
+}
+
+.site-list {
+  margin: 0;
+  padding-inline-start: $spacing-05;
+  color: var(--cds-text-secondary);
+  @include type-style('body-compact-01');
+}

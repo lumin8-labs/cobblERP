@@ -6,9 +6,10 @@ import { loadEnvConfig } from '@next/env';
 loadEnvConfig(path.resolve(__dirname, '../../'));
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@repo/db', '@repo/auth'],
+  transpilePackages: ['@repo/db', '@repo/auth', '@repo/secrets'],
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname, '../../'),
+  serverExternalPackages: ['oracledb'],
   sassOptions: {
     quietDeps: true,
   },

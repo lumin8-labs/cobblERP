@@ -301,3 +301,103 @@ body {
   justify-content: flex-end;
   gap: $spacing-03;
 }
+
+// App shell, module hub & collapsible side navigation
+.cobbl-shell {
+  min-height: 100vh;
+}
+
+.cobbl-nav-toggle {
+  display: none;
+
+  @include breakpoint('lg') {
+    display: flex;
+  }
+}
+
+.cobbl-shell .cobbl-content--shell {
+  margin-inline-start: 0;
+  transition: margin-inline-start 0.11s cubic-bezier(0.2, 0, 1, 0.9);
+}
+
+@include breakpoint('lg') {
+  .cobbl-shell .cds--side-nav--rail ~ .cobbl-content--shell {
+    margin-inline-start: 3rem;
+  }
+
+  // Hover/focus expands the rail on top of the page, so do not push content.
+  .cobbl-shell
+    .cds--side-nav--rail.cds--side-nav--expanded
+    ~ .cobbl-content--shell {
+    margin-inline-start: 3rem;
+  }
+
+  .cobbl-shell
+    .cds--side-nav:not(.cds--side-nav--rail)
+    ~ .cobbl-content--shell {
+    margin-inline-start: 16rem;
+  }
+}
+
+.cobbl-section-bar {
+  margin-block-end: $spacing-05;
+}
+
+.cobbl-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: $spacing-05;
+}
+
+.cobbl-module-tile.cds--tile--clickable {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  border: 1px solid $border-subtle-01;
+}
+
+.cobbl-module-tile__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-04;
+  margin-block-end: $spacing-05;
+}
+
+.cobbl-module-tile__icon {
+  color: $interactive;
+}
+
+.cobbl-module-tile__title {
+  @include type-style('heading-03');
+  color: $text-primary;
+  margin: 0 0 $spacing-03;
+}
+
+.cobbl-module-tile__description {
+  @include type-style('body-compact-01');
+  color: $text-secondary;
+  margin: 0 0 $spacing-06;
+}
+
+.cobbl-module-tile__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-03;
+  margin-block-start: auto;
+  padding-block-start: $spacing-05;
+  border-top: 1px solid $border-subtle-01;
+  @include type-style('label-01');
+  color: $link-primary;
+}
+
+.cobbl-module-hero-title {
+  align-items: center;
+  gap: $spacing-04;
+
+  .cobbl-hero-title {
+    margin-block: 0;
+  }
+}

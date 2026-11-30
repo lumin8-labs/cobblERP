@@ -10,6 +10,9 @@
     "check-types": "turbo check-types",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "db:generate": "turbo db:generate",
+    "db:migrate": "turbo db:migrate",
+    "secrets:keygen": "node apps/web/scripts/keygen.mjs",
+    "secrets:rotate": "pnpm --filter @repo/secrets build && pnpm --filter @repo/db build && node apps/web/scripts/rotate-secrets.mjs",
     "db:push": "turbo db:push",
     "db:studio": "turbo db:studio"
   },

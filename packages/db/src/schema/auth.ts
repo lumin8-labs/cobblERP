@@ -7,7 +7,6 @@ export const user = pgTable('user', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
-  dodoCustomerId: text('dodo_customer_id'),
   jobTitle: text('job_title'),
   phone: text('phone'),
   defaultDepartment: text('default_department').default('Production Floor'),
@@ -77,7 +76,7 @@ export const organization = pgTable('organization', {
   slug: text('slug').unique(),
   logo: text('logo'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-  metadata: text('metadata'), // JSON storing Dodo Payments customer ID, subscription status, plan
+  metadata: text('metadata'), // JSON storing billing plan and subscription status
 });
 
 // 6. Better Auth Organization Plugin: Members

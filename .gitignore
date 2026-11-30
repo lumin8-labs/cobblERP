@@ -19,6 +19,9 @@ dist/
 # Turborepo
 .turbo/
 
+# Local agent tooling state
+.commandcode/
+
 # React Native & Metro
 .metro-health-check*
 *.jsbundle

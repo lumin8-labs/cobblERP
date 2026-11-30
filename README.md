@@ -9,11 +9,13 @@ Enterprise Resource Planning (ERP) and Manufacturing Execution System (MES) desi
 ```
 cobblERP/
 ├── apps/
-│   ├── web/                     # Next.js 15 + IBM Carbon Design System (@carbon/react, SCSS)
+│   ├── web/                     # Next.js 15 ERP product app + IBM Carbon Design System
+│   ├── website/                 # Next.js 15 public marketing website (port 3001)
 │   ├── api/                     # NestJS 11 REST API with Drizzle ORM service & CORS
 │   └── mobile/                  # Standard React Native 0.76+ (Carbon Tokens + expo-updates)
 ├── packages/
 │   ├── db/                      # Drizzle ORM footwear schemas, Neon HTTP client & migrations
+│   ├── secrets/                 # Tenant secret envelope encryption & key rotation
 │   ├── typescript-config/       # Shared tsconfig presets (nextjs, nestjs, react-native, base)
 │   └── eslint-config/           # Shared ESLint presets
 ├── AGENTS.md                    # Core specifications, domain rules & agent directives
@@ -56,7 +58,7 @@ cp .env.example .env
 ## 🚀 Development & Build
 
 ```bash
-# Start all apps concurrently (Web, API, Mobile)
+# Start all apps concurrently (Web, Website, API, Mobile)
 pnpm dev
 
 # Check TypeScript types across all workspaces
@@ -76,6 +78,47 @@ pnpm db:studio
 ```
 
 ---
+
+## 🔐 Account Workflows
+
+- **Sign-up**: email + password, 6-digit email OTP verification, then an onboarding step to join a pending workspace invitation, create a free factory workspace, or skip.
+- **Sign-in**: password or passwordless email OTP. Users with pending invitations are routed to `/accept-invitation`.
+- **Invitations**: workspace owners/admins invite teammates by email from Settings. Invitations expire after 7 days; the accept link is `/accept-invitation?id=<invitationId>`. Without `RESEND_API_KEY`, invitation links and OTP codes are logged to the server console.
+- **Password recovery**: email OTP → verify code → set a new password.
+- **Billing**: currently **emulated**. Plan selection in Settings → Billing & Plan is stored on the organization's `metadata` (`plan`, `billingStatus: "simulated"`). No external payment provider is contacted. A standalone payments service can be connected later without changing the web flow.
+
+## 🧩 Application Modules
+
+The signed-in home screen at `/` is the module hub with links to:
+
+| Module | Route | Status |
+| --- | --- | --- |
+| Inventory | `/inventory` | Scaffold |
+| Production | `/production` | Production floor dashboard |
+| Sales | `/sales` | Scaffold |
+| Wages | `/wages` | Scaffold |
+| Sampling | `/sampling` | Scaffold |
+
+Navigation uses a persistent Carbon UI Shell sidebar with nested module groups and an icon-rail collapse on desktop.
+
+## 🔐 Secrets Management
+
+- **Platform secrets** (DB URL, auth secret, Resend key, master key) live in host environment variables and are validated at server startup (`SECRETS_MASTER_KEYS`, `SECRETS_ACTIVE_KEY_VERSION`).
+- **Tenant secrets** live in `organization_secrets`, scoped to one organization, with AES-256-GCM envelope encryption. Ciphertext is bound to `organizationId:kind:name`, so a value cannot be moved between tenants or fields.
+- Every create/update/use/delete/rotate writes an `organization_secret_events` audit row without secret material.
+- Only workspace owners/admins can manage secrets or read them through server routes.
+- Key rotation: add a new key to `SECRETS_MASTER_KEYS`, run `pnpm secrets:rotate --from=v1 --to=v2`, switch `SECRETS_ACTIVE_KEY_VERSION`, verify, then retire the old key.
+- Generate a key with `pnpm secrets:keygen`. Back up the key map securely.
+
+## 🔌 Shoetech Oracle Connection
+
+Settings → **Shoetech DB** lets workspace owners/admins connect a read-only Oracle database:
+
+- Toggle **Connect Shoetech**, then enter host, port, service name, username, and password.
+- **Test connection** returns the Oracle server version or the connection error.
+- The Oracle password is stored in the tenant secret store with envelope encryption; it is never returned to the browser.
+- The temporary SQL console accepts `SELECT` / `WITH … SELECT` only and runs each query in an Oracle `SET TRANSACTION READ ONLY` transaction with row and time limits.
+- Configure `SECRETS_MASTER_KEYS` / `SECRETS_ACTIVE_KEY_VERSION` and optionally `SHOETECH_ALLOWED_HOSTS` (see `.env.example`).
 
 ## 👞 Footwear Manufacturing Domain Modules
 

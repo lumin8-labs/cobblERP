@@ -1,0 +1,1 @@
+ALTER TABLE "shoetech_connections" DROP COLUMN "password_ciphertext";
