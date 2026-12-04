@@ -43,6 +43,7 @@ import { AppShell } from '@/components/AppShell';
 import { useAppTheme, type CarbonThemeMode } from '@/components/ThemeProvider';
 import { BillingPanel } from '@/components/settings/BillingPanel';
 import { ShoetechPanel } from '@/components/settings/ShoetechPanel';
+import { SyncMappingPanel } from '@/components/settings/SyncMappingPanel';
 import { WorkspaceInvitationsPanel } from '@/components/settings/WorkspaceInvitationsPanel';
 import { authClient, organization, useSession } from '@/lib/auth-client';
 import {
@@ -1253,6 +1254,7 @@ function SettingsContent() {
               <TabPanel>
                 <div className="cobbl-settings-panel">
                   <ShoetechPanel />
+                  <SyncMappingPanel />
                 </div>
               </TabPanel>
             </TabPanels>
